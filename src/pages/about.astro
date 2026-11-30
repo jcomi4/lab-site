@@ -1,10 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import aboutData from '../data/about.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Optional photo for the About page (e.g., `${base}/uploads/lab-team.jpg`)
-const aboutImage = '';
+function resolvePath(path?: string): string {
+  if (!path) return '';
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('mailto:') ||
+    path.startsWith('data:')
+  ) {
+    return path;
+  }
+  const cleaned = path.replace(/^\/?public\//, '/');
+  if (base && cleaned.startsWith(`${base}/`)) return cleaned;
+  return `${base}${cleaned.startsWith('/') ? '' : '/'}${cleaned}`;
+}
+
+const aboutImage = resolvePath(aboutData.missionImage);
 
 const researchAreas = [
   {
@@ -102,7 +117,7 @@ const researchAreas = [
                     SPARX Lab Space
                   </p>
                   <p class="text-xs text-blue-200/75 max-w-xs">
-                    Add a team or lab photo here (we'll wire this into Pages CMS in Phase 3).
+                    Upload a team or lab photo under <strong>About Page → Lab Photo</strong> in Pages CMS.
                   </p>
                 </div>
               </div>
