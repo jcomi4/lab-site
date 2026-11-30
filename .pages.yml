@@ -19,7 +19,11 @@ content:
     path: src/content/projects
     fields:
       - { name: title, label: Project Title, type: string, required: true }
+      - { name: featured, label: Feature on Homepage Carousel, type: boolean, default: false }
+      - { name: date, label: Date Published, type: date }
       - { name: year, label: Year, type: number }
+      - { name: summary, label: Short Summary, type: string }
+      - { name: image, label: Cover Image, type: image }
       - name: members
         label: Team Members
         type: reference
@@ -33,3 +37,14 @@ content:
         type: string
         list: true
       - { name: body, label: Project Details, type: rich-text }
+
+  - name: updates
+    label: Lab Updates
+    type: collection
+    path: src/content/updates
+    fields:
+      - { name: title, label: Update Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: summary, label: Short Summary, type: string }
+      - { name: image, label: Image, type: image }
+      - { name: body, label: Update Details, type: rich-text }

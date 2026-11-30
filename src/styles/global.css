@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Chakra Petch', system-ui, sans-serif;
+  }
+}
+
+/* Angular chamfered corners matching the SPARX LAB aesthetic */
+.clip-angle {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+}
+
+.clip-angle-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+/* Sleek animated electric-blue hover gradient */
+.sparx-gradient-btn {
+  background: linear-gradient(110deg, #001f7a 0%, #0055ff 50%, #00b4ff 100%);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.sparx-gradient-btn:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 0 24px rgba(0, 140, 255, 0.45);
+}

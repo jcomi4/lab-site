@@ -15,10 +15,24 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    featured: z.boolean().default(false),
+    date: z.coerce.date().optional(),
     year: z.number().optional(),
+    summary: z.string().optional(),
+    image: z.string().optional(),
     members: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { members, projects };
+const updates = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/updates' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    summary: z.string().optional(),
+    image: z.string().optional(),
+  }),
+});
+
+export const collections = { members, projects, updates };
