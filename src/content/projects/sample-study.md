@@ -1,9 +1,11 @@
 ---
-title: "Interactive Simulation Study"
+title: Interactive Simulation Study
+featured: true
+date: 2026-11-30
 year: 2026
 members:
-  - "Jane Doe"
+  - Jane Doe
 tags:
-  - "EdTech"
+  - EdTech
 ---
 Overview of the study, methods, and key findings.
