@@ -122,7 +122,7 @@ const allTags = Array.from(new Set(projects.flatMap((p) => p.visibleTags))).sort
                   <img
                     src={project.image}
                     alt={project.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
                   <div class="w-full h-full bg-gradient-to-br from-[#030b24] via-[#072061] to-[#031036] relative">

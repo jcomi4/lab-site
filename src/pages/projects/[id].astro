@@ -124,11 +124,11 @@ const dateLabel = project.data.date
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
     {coverImage && (
       <div class="mb-10 p-[2px] clip-angle bg-gradient-to-br from-[#001f7a] via-[#0066ff] to-[#00d4ff] shadow-md">
-        <div class="clip-angle overflow-hidden bg-[#030b24] max-h-[500px]">
+        <div class="clip-angle overflow-hidden bg-[#030b24]">
           <img
             src={coverImage}
             alt={project.data.title}
-            class="w-full h-full object-cover"
+            class="w-full max-h-[500px] object-contain mx-auto"
           />
         </div>
       </div>
