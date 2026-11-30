@@ -8,4 +8,3 @@ members:
 tags:
   - EdTech
 ---
-Overview of the study, methods, and key findings.
