@@ -27,4 +27,4 @@ To access the project deliverable, [click here.](temporary-link.com)
 
 ### The Audience
 
-College enrollment totaled 19.28 million undergraduate students nationwide in Fall 2025. The global Education Technology (EdTech) market is valued at approximately $213 billion in 2026. Education-specific apps alone generated over $6.3 billion in revenue in 2024, with North America accounting for nearly half (46%) of that spending. My product has a potential active audience of over 13 million users, with future potential in licensing software to universities &amp; businesses.
+College enrollment totaled 19.28 million undergraduate students nationwide in Fall 2025. The global Education Technology market is valued at approximately $213 billion in 2026. Education-specific apps alone generated over $6.3 billion in revenue in 2024, with North America accounting for nearly half (46%) of that spending. My product has a potential active audience of over 13 million users, with future potential in licensing software to universities &amp; businesses.
