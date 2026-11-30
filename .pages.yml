@@ -1,0 +1,35 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: members
+    label: Lab Members
+    type: collection
+    path: src/content/members
+    fields:
+      - { name: name, label: Full Name, type: string, required: true }
+      - { name: role, label: Role, type: string, required: true }
+      - { name: photo, label: Headshot, type: image }
+      - { name: body, label: Bio, type: rich-text }
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    fields:
+      - { name: title, label: Project Title, type: string, required: true }
+      - { name: year, label: Year, type: number }
+      - name: members
+        label: Team Members
+        type: reference
+        options:
+          collection: members
+          multiple: true
+          value: "{primary}"
+          label: "{primary}"
+      - name: tags
+        label: Topic Tags
+        type: string
+        list: true
+      - { name: body, label: Project Details, type: rich-text }

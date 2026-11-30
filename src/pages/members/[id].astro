@@ -1,0 +1,57 @@
+---
+import '../../styles/global.css';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allMembers = await getCollection('members');
+  return allMembers.map((member) => ({
+    params: { id: member.id },
+    props: { member },
+  }));
+}
+
+const { member } = Astro.props;
+const { Content } = await render(member);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allProjects = await getCollection('projects');
+const memberProjects = allProjects.filter((project) =>
+  project.data.members.includes(member.data.name)
+);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{member.data.name}</title>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <main class="max-w-3xl mx-auto p-8">
+      <h1 class="text-3xl font-bold">{member.data.name}</h1>
+      <p class="text-slate-600 mb-6">{member.data.role}</p>
+
+      <section class="mb-10 leading-relaxed">
+        <Content />
+      </section>
+
+      <h2 class="text-xl font-semibold mb-4">Projects</h2>
+      {memberProjects.length === 0 ? (
+        <p class="text-slate-500">No projects linked yet.</p>
+      ) : (
+        <ul class="space-y-3">
+          {memberProjects.map((project) => (
+            <li class="p-4 bg-white border border-slate-200 rounded-lg shadow-xs">
+              <a href={`${base}/projects/${project.id}`} class="font-medium text-blue-600 hover:underline">
+                {project.data.title}
+              </a>
+              {project.data.year && (
+                <span class="text-sm text-slate-500 ml-2">({project.data.year})</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  </body>
+</html>
