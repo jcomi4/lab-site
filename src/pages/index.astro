@@ -27,31 +27,31 @@ const updates = await getCollection('updates');
 // 1. Fixed Core Slides (Intro -> Updates -> Members)
 const coreSlides = [
   {
-    eyebrow: 'Welcome to SPARX Lab',
-    title: 'Igniting Next-Gen Learning & Interactive Tech',
+    eyebrow: 'About SPARX',
+    title: 'Social Research Meets Innovation',
     description:
-      'SPARX Lab brings together faculty advisors and graduate researchers to build, test, and study emerging technologies.',
+      ' By connecting researchers, students, industry partners, and communities, SPARX creates opportunities to experiment, build, and collaborate.',
     ctaText: 'About SPARX Lab',
     ctaHref: `${base}/about`,
     image: '',
   },
   {
-    eyebrow: 'Recent News',
-    title: 'Latest Updates & Lab Milestones',
+    eyebrow: 'About SPARX',
+    title: 'Latest Updates',
     description:
-      'Stay up to date with our newest announcements, publications, conference talks, and research breakthroughs.',
+      'Stay up to date with our newest developments.',
     ctaText: 'View All Updates',
     ctaHref: `${base}/updates`,
-    image: '',
+    image: 'taylorblue.png',
   },
   {
-    eyebrow: 'Our Team',
+    eyebrow: 'About SPARX',
     title: 'Interdisciplinary Minds, Real-World Impact',
     description:
-      'Meet the faculty advisors and PhD researchers driving our active experiments, prototypes, and publications.',
-    ctaText: 'Meet the Members',
+      'SPARX lab is home to the next generation of researchers, creative technologists, and leaders who will shape the social future.',
+    ctaText: 'Members',
     ctaHref: `${base}/members`,
-    image: '',
+    image: 'ematgray.png',
   },
 ];
 
@@ -75,7 +75,7 @@ const highlightedProjectSlides = projects
 const slides = [...coreSlides, ...highlightedProjectSlides];
 
 // Optional photo for the "Inside SPARX Lab" section (e.g., `${base}/uploads/lab-photo.jpg`)
-const labSpotlightImage = '';
+const labSpotlightImage = 'mainsite.png';
 
 // Merge Projects + Updates into one "Recent Updates" feed sorted newest-first
 const recentItems = [
@@ -212,7 +212,7 @@ const formatDate = (d: Date) =>
           Recent Updates
         </h2>
         <p class="text-slate-600 mt-1 text-sm sm:text-base">
-          The latest projects and announcements pushed to SPARX Lab.
+          The latest news and updates regarding SPARX Lab.
         </p>
       </div>
 
@@ -313,15 +313,11 @@ const formatDate = (d: Date) =>
           </div>
 
           <h2 class="text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-[1.1]">
-            Where Research Sparks Real Innovation
+            where social research meets innovation
           </h2>
 
           <p class="text-blue-100/85 leading-relaxed text-base sm:text-lg">
-            SPARX Lab is a collaborative research group of faculty advisors and graduate scholars exploring how emerging technologies can transform learning, design, and human experience.
-          </p>
-
-          <p class="text-blue-200/75 leading-relaxed text-base">
-            From early prototypes to published empirical studies, we bridge theory and hands-on experimentation—creating tools and insights that matter outside the lab walls.
+            We believe breakthrough ideas emerge at the intersection of disciplines, perspectives, and expertise. By connecting researchers, students, industry partners, and communities, SPARX creates opportunities to experiment, build, and collaborate.
           </p>
 
           <div class="pt-3">
