@@ -45,6 +45,65 @@ content:
     fields:
       - { name: title, label: Update Title, type: string, required: true }
       - { name: date, label: Date, type: date, required: true }
+      - name: authors
+        label: Authors (Optional)
+        type: reference
+        options:
+          collection: members
+          multiple: true
+          value: "{primary}"
+          label: "{primary}"
       - { name: summary, label: Short Summary, type: string }
       - { name: image, label: Image, type: image }
       - { name: body, label: Update Details, type: rich-text }
+
+  - name: home
+    label: Home Page
+    type: file
+    path: src/data/home.json
+    fields:
+      - name: slides
+        label: Core Carousel Slides
+        type: object
+        list: true
+        fields:
+          - { name: eyebrow, label: Small Label, type: string }
+          - { name: title, label: Slide Heading, type: string, required: true }
+          - { name: description, label: Tagline, type: text }
+          - { name: ctaText, label: Button Text, type: string }
+          - { name: ctaHref, label: Button Link (e.g. /about), type: string }
+          - { name: image, label: Background Image, type: image }
+      - name: spotlight
+        label: Bottom Spotlight Section
+        type: object
+        fields:
+          - { name: eyebrow, label: Small Label, type: string }
+          - { name: heading, label: Section Heading, type: string, required: true }
+          - { name: description, label: Description (blank line = new paragraph), type: text }
+          - { name: buttonText, label: Button Text, type: string }
+          - { name: image, label: Spotlight Photo, type: image }
+
+  - name: about
+    label: About Page
+    type: file
+    path: src/data/about.json
+    fields:
+      - { name: bannerEyebrow, label: Top Banner Label, type: string }
+      - { name: bannerTitle, label: Top Banner Heading, type: string, required: true }
+      - { name: bannerSubtitle, label: Top Banner Subtitle, type: text }
+      - { name: missionEyebrow, label: Mission Label, type: string }
+      - { name: missionHeading, label: Mission Heading, type: string, required: true }
+      - { name: missionText, label: Mission Text (blank line = new paragraph), type: text }
+      - { name: missionImage, label: Lab Photo, type: image }
+      - { name: focusHeading, label: Focus Areas Heading, type: string }
+      - name: focusAreas
+        label: Research Focus Areas
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Area Title, type: string, required: true }
+          - { name: description, label: Description, type: text }
+      - { name: contactHeading, label: Contact Banner Heading, type: string }
+      - { name: contactText, label: Contact Banner Text, type: text }
+      - { name: contactEmail, label: Lab Contact Email, type: string }
+      - { name: contactButtonText, label: Contact Button Text, type: string }

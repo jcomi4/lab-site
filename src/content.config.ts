@@ -32,6 +32,7 @@ const updates = defineCollection({
     date: z.coerce.date(),
     summary: z.string().optional(),
     image: z.string().optional(),
+    authors: z.array(z.string()).nullish().transform((v) => v ?? []),
   }),
 });
 

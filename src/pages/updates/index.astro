@@ -1,0 +1,121 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function resolveImage(src?: string): string {
+  if (!src) return '';
+  if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:')) return src;
+  if (base && src.startsWith(`${base}/`)) return src;
+  return `${base}${src.startsWith('/') ? '' : '/'}${src}`;
+}
+
+const allMembers = await getCollection('members');
+
+const resolveAuthorName = (ref: string) => {
+  const match = allMembers.find(
+    (m) => m.id.toLowerCase() === ref.toLowerCase() || m.data.name.toLowerCase() === ref.toLowerCase()
+  );
+  return match ? match.data.name : ref;
+};
+
+const updates = (await getCollection('updates')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+
+<Layout title="SPARX LAB | Updates">
+  <!-- Page Header Banner -->
+  <section class="relative overflow-hidden bg-[#030b24] text-white border-b-2 border-blue-500/40">
+    <div
+      class="absolute inset-0 opacity-25 pointer-events-none"
+      style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 28px 28px;"
+    />
+    <div class="absolute -right-20 top-0 w-96 h-96 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-4 clip-angle-sm bg-blue-500/15 border border-cyan-400/40 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest">
+        <span class="w-1.5 h-1.5 rotate-45 bg-cyan-400"></span>
+        News & Milestones
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-bold uppercase tracking-tight">
+        Lab Updates
+      </h1>
+      <p class="text-base sm:text-lg text-blue-100/80 max-w-2xl mt-4 leading-relaxed">
+        Announcements, publications, conference presentations, and highlights from SPARX Lab.
+      </p>
+    </div>
+  </section>
+
+  <!-- Chronological News List -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-16">
+    {updates.length === 0 ? (
+      <div class="p-12 text-center bg-white border border-blue-100 clip-angle text-slate-500">
+        No lab updates posted yet. Add one under Lab Updates in Pages CMS.
+      </div>
+    ) : (
+      <div class="space-y-6">
+        {updates.map((update) => {
+          const thumb = resolveImage(update.data.image);
+          const authorNames = update.data.authors.map(resolveAuthorName);
+
+          return (
+            <a
+              href={`${base}/updates/${update.id}`}
+              class="group block p-[1.5px] clip-angle bg-slate-200 hover:bg-gradient-to-r hover:from-[#001f7a] hover:via-[#0066ff] hover:to-[#00d4ff] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-10px_rgba(0,102,255,0.3)]"
+            >
+              <article class="bg-white clip-angle overflow-hidden grid md:grid-cols-12 transition-colors duration-300 group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-blue-50/50">
+                {thumb && (
+                  <div class="md:col-span-4 aspect-[16/10] md:aspect-auto bg-[#030b24] overflow-hidden">
+                    <img
+                      src={thumb}
+                      alt={update.data.title}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                )}
+
+                <div class:list={['p-6 sm:p-8 flex flex-col justify-between', thumb ? 'md:col-span-8' : 'md:col-span-12']}>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                      <span class="px-3 py-0.5 clip-angle-sm bg-cyan-500/15 border border-cyan-400/40 text-blue-800 font-display text-[11px] font-bold uppercase tracking-wider">
+                        Update
+                      </span>
+                      <time class="text-xs font-medium text-slate-400">
+                        {formatDate(update.data.date)}
+                      </time>
+                      {authorNames.map((name) => (
+                        <span class="px-2.5 py-0.5 clip-angle-sm bg-blue-50 border border-blue-200/70 text-blue-700 font-display text-[11px] font-bold uppercase tracking-wider">
+                          By {name}
+                        </span>
+                      ))}
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-slate-900 group-hover:text-[#0047ff] transition-colors leading-snug mb-2.5">
+                      {update.data.title}
+                    </h2>
+
+                    {update.data.summary && (
+                      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        {update.data.summary}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between font-display text-xs font-bold uppercase tracking-wider text-blue-700">
+                    <span>Read Full Update</span>
+                    <span class="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
+                  </div>
+                </div>
+              </article>
+            </a>
+          );
+        })}
+      </div>
+    )}
+  </section>
+</Layout>

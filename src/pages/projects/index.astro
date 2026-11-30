@@ -1,0 +1,203 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function extractFirstImage(body?: string): string {
+  if (!body) return '';
+  const mdMatch = body.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/);
+  if (mdMatch?.[1]) return mdMatch[1];
+  const htmlMatch = body.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return htmlMatch?.[1] ?? '';
+}
+
+function resolveImage(src?: string): string {
+  if (!src) return '';
+  if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:')) return src;
+  if (base && src.startsWith(`${base}/`)) return src;
+  return `${base}${src.startsWith('/') ? '' : '/'}${src}`;
+}
+
+const rawProjects = await getCollection('projects');
+const allMembers = await getCollection('members');
+
+// Map member IDs or names to clean display names
+const resolveMemberName = (ref: string) => {
+  const match = allMembers.find(
+    (m) => m.id.toLowerCase() === ref.toLowerCase() || m.data.name.toLowerCase() === ref.toLowerCase()
+  );
+  return match ? match.data.name : ref;
+};
+
+const projects = rawProjects
+  .map((p) => {
+    const sortDate = p.data.date ?? (p.data.year ? new Date(p.data.year, 0, 1) : new Date(0));
+    const visibleTags = (p.data.tags ?? []).filter((t) => t.trim().toLowerCase() !== 'highlight');
+    return {
+      id: p.id,
+      title: p.data.title,
+      summary: p.data.summary ?? 'Explore project methodology, findings, and participating researchers.',
+      image: resolveImage(p.data.image || extractFirstImage(p.body)),
+      dateLabel: p.data.date
+        ? p.data.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+        : p.data.year
+        ? String(p.data.year)
+        : '',
+      sortTime: sortDate.getTime(),
+      visibleTags,
+      memberNames: (p.data.members ?? []).map(resolveMemberName),
+    };
+  })
+  .sort((a, b) => b.sortTime - a.sortTime);
+
+const allTags = Array.from(new Set(projects.flatMap((p) => p.visibleTags))).sort();
+---
+
+<Layout title="SPARX LAB | Projects">
+  <!-- Page Header Banner -->
+  <section class="relative overflow-hidden bg-[#030b24] text-white border-b-2 border-blue-500/40">
+    <div
+      class="absolute inset-0 opacity-25 pointer-events-none"
+      style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 28px 28px;"
+    />
+    <div class="absolute -right-20 top-0 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-4 clip-angle-sm bg-blue-500/15 border border-cyan-400/40 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest">
+        <span class="w-1.5 h-1.5 rotate-45 bg-cyan-400"></span>
+        Research Portfolio
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-bold uppercase tracking-tight">
+        Projects
+      </h1>
+      <p class="text-base sm:text-lg text-blue-100/80 max-w-2xl mt-4 leading-relaxed">
+        Active studies, interactive prototypes, and ongoing research led by SPARX Lab members.
+      </p>
+    </div>
+  </section>
+
+  <!-- Filter Bar & Project Grid -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+    {allTags.length > 0 && (
+      <div class="flex flex-wrap items-center gap-2 mb-10">
+        <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-500 mr-2">
+          Filter by Topic:
+        </span>
+        <button
+          type="button"
+          data-tag="all"
+          class="tag-filter-btn px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#001f7a] to-[#0066ff] text-white transition-all cursor-pointer"
+        >
+          All ({projects.length})
+        </button>
+        {allTags.map((tag) => (
+          <button
+            type="button"
+            data-tag={tag.toLowerCase()}
+            class="tag-filter-btn px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-white border border-blue-100 text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-all cursor-pointer"
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {projects.length === 0 ? (
+      <div class="p-12 text-center bg-white border border-blue-100 clip-angle text-slate-500">
+        No projects published yet. Add one in Pages CMS to display it here.
+      </div>
+    ) : (
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7" id="projects-grid">
+        {projects.map((project) => (
+          <a
+            href={`${base}/projects/${project.id}`}
+            data-project-tags={project.visibleTags.map((t) => t.toLowerCase()).join('|')}
+            class="project-card group relative p-[1.5px] clip-angle bg-slate-200 hover:bg-gradient-to-br hover:from-[#001f7a] hover:via-[#0066ff] hover:to-[#00d4ff] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_-10px_rgba(0,102,255,0.35)]"
+          >
+            <div class="h-full flex flex-col bg-white clip-angle overflow-hidden">
+              <!-- Cover Image or Branded Banner -->
+              <div class="relative aspect-[16/9] w-full bg-[#030b24] overflow-hidden">
+                {project.image ? (
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div class="w-full h-full bg-gradient-to-br from-[#030b24] via-[#072061] to-[#031036] relative">
+                    <div
+                      class="absolute inset-0 opacity-30"
+                      style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 18px 18px;"
+                    />
+                  </div>
+                )}
+                {project.dateLabel && (
+                  <span class="absolute top-3 right-3 px-2.5 py-0.5 clip-angle-sm bg-[#030b24]/85 backdrop-blur-xs border border-cyan-400/40 font-display text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                    {project.dateLabel}
+                  </span>
+                )}
+              </div>
+
+              <!-- Card Body -->
+              <div class="flex-1 flex flex-col justify-between p-6">
+                <div>
+                  {project.visibleTags.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                      {project.visibleTags.map((tag) => (
+                        <span class="px-2.5 py-0.5 clip-angle-sm bg-blue-50 text-blue-700 font-display text-[10px] font-bold uppercase tracking-wider">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <h2 class="text-xl font-bold text-slate-900 group-hover:text-[#0047ff] transition-colors leading-snug mb-2">
+                    {project.title}
+                  </h2>
+
+                  <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                    {project.summary}
+                  </p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span class="text-xs text-slate-500 truncate">
+                    {project.memberNames.length > 0 ? project.memberNames.join(', ') : 'SPARX Lab'}
+                  </span>
+                  <span class="shrink-0 font-display text-xs font-bold uppercase tracking-wider text-blue-700 group-hover:translate-x-1 transition-transform">
+                    View →
+                  </span>
+                </div>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.tag-filter-btn');
+    const cards = document.querySelectorAll<HTMLElement>('.project-card');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.tag ?? 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'tag-filter-btn px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#001f7a] to-[#0066ff] text-white transition-all cursor-pointer'
+            : 'tag-filter-btn px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-white border border-blue-100 text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-all cursor-pointer';
+        });
+
+        cards.forEach((card) => {
+          const tags = (card.dataset.projectTags ?? '').split('|').filter(Boolean);
+          const show = selected === 'all' || tags.includes(selected);
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+  </script>
+</Layout>

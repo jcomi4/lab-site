@@ -114,7 +114,7 @@ const formatDate = (d: Date) =>
           {slide.image ? (
             <>
               <img
-                src={slide.image}
+                src={resolveImage(slide.image)}
                 alt={slide.title}
                 class="absolute inset-0 w-full h-full object-cover"
               />
@@ -337,7 +337,7 @@ const formatDate = (d: Date) =>
             <div class="relative aspect-[4/3] w-full overflow-hidden clip-angle bg-[#030b24]">
               {labSpotlightImage ? (
                 <img
-                  src={labSpotlightImage}
+                  src={resolveImage(labSpotlightImage)}
                   alt="SPARX Lab researchers at work"
                   class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                 />

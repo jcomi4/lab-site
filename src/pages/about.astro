@@ -1,0 +1,178 @@
+---
+import Layout from '../layouts/Layout.astro';
+import aboutData from '../data/about.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function resolvePath(path?: string): string {
+  if (!path) return '';
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('mailto:') ||
+    path.startsWith('data:')
+  ) {
+    return path;
+  }
+  if (base && path.startsWith(`${base}/`)) return path;
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+const aboutImage = resolvePath(aboutData.missionImage);
+const missionParagraphs = (aboutData.missionText ?? '')
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const focusAreas = aboutData.focusAreas ?? [];
+---
+
+<Layout title="SPARX LAB | About">
+  <!-- Page Header Banner -->
+  <section class="relative overflow-hidden bg-[#030b24] text-white border-b-2 border-blue-500/40">
+    <div
+      class="absolute inset-0 opacity-25 pointer-events-none"
+      style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 28px 28px;"
+    />
+    <div class="absolute -right-20 top-0 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22">
+      {aboutData.bannerEyebrow && (
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-4 clip-angle-sm bg-blue-500/15 border border-cyan-400/40 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest">
+          <span class="w-1.5 h-1.5 rotate-45 bg-cyan-400"></span>
+          {aboutData.bannerEyebrow}
+        </div>
+      )}
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[1.08] max-w-3xl">
+        {aboutData.bannerTitle}
+      </h1>
+      {aboutData.bannerSubtitle && (
+        <p class="text-base sm:text-lg text-blue-100/80 max-w-2xl mt-5 leading-relaxed">
+          {aboutData.bannerSubtitle}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- Mission & Overview -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        {aboutData.missionEyebrow && (
+          <div class="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-blue-600">
+            <span class="w-2 h-2 rotate-45 bg-blue-600"></span>
+            {aboutData.missionEyebrow}
+          </div>
+        )}
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-slate-900">
+          {aboutData.missionHeading}
+        </h2>
+
+        {missionParagraphs.map((paragraph) => (
+          <p class="text-slate-600 leading-relaxed text-base">{paragraph}</p>
+        ))}
+
+        <div class="pt-3 flex flex-wrap gap-3">
+          <a
+            href={`${base}/projects`}
+            class="sparx-gradient-btn inline-flex items-center gap-2.5 px-6 py-3 clip-angle-sm text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider"
+          >
+            Explore Projects <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={`${base}/members`}
+            class="inline-flex items-center gap-2.5 px-6 py-3 clip-angle-sm bg-white border border-blue-200 text-[#001f7a] hover:bg-blue-50 font-display font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors"
+          >
+            Meet the Team
+          </a>
+        </div>
+      </div>
+
+      <!-- Lab Photo Frame -->
+      <div class="lg:col-span-6">
+        <div class="relative p-[2px] clip-angle bg-gradient-to-br from-[#001f7a] via-[#0066ff] to-[#00d4ff] shadow-[0_18px_40px_-15px_rgba(0,102,255,0.35)]">
+          <div class="aspect-[4/3] w-full overflow-hidden clip-angle bg-[#030b24]">
+            {aboutImage ? (
+              <img src={aboutImage} alt="SPARX Lab" class="w-full h-full object-cover" />
+            ) : (
+              <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#02081a] via-[#061c57] to-[#020b24] relative">
+                <div
+                  class="absolute inset-0 opacity-25"
+                  style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 22px 22px;"
+                />
+                <div class="relative z-10 space-y-2">
+                  <p class="font-display text-sm font-bold uppercase tracking-wider text-cyan-300">
+                    SPARX Lab Space
+                  </p>
+                  <p class="text-xs text-blue-200/75 max-w-xs">
+                    Upload a team or lab photo under <strong>About Page → Lab Photo</strong> in Pages CMS.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Research Focus Areas -->
+  {focusAreas.length > 0 && (
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-20">
+      <div class="mb-10">
+        <div class="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-blue-600 mb-1">
+          <span class="w-2 h-2 rotate-45 bg-blue-600"></span>
+          What We Focus On
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-slate-900">
+          {aboutData.focusHeading || 'Research Focus Areas'}
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        {focusAreas.map((area, index) => (
+          <div class="p-[1.5px] clip-angle bg-gradient-to-br from-blue-200 via-slate-200 to-cyan-200">
+            <div class="h-full p-7 bg-white clip-angle">
+              <span class="font-display text-xs font-bold tracking-widest text-blue-600">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 class="text-xl font-bold uppercase text-slate-900 mt-2 mb-3">
+                {area.title}
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                {area.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Get Involved / Contact Strip -->
+  {aboutData.contactHeading && (
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-20">
+      <div class="p-[2px] clip-angle bg-gradient-to-r from-[#001f7a] via-[#0066ff] to-[#00d4ff]">
+        <div class="bg-[#061847] text-white clip-angle p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="max-w-xl">
+            <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-tight">
+              {aboutData.contactHeading}
+            </h2>
+            {aboutData.contactText && (
+              <p class="text-blue-100/80 mt-2 text-sm sm:text-base leading-relaxed">
+                {aboutData.contactText}
+              </p>
+            )}
+          </div>
+          {aboutData.contactEmail && (
+            <a
+              href={`mailto:${aboutData.contactEmail}`}
+              class="sparx-gradient-btn shrink-0 inline-flex items-center gap-2.5 px-7 py-3.5 clip-angle-sm text-white font-display font-bold text-sm uppercase tracking-wider border border-cyan-400/30"
+            >
+              {aboutData.contactButtonText || 'Contact the Lab'} <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>

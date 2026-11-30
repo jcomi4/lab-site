@@ -1,0 +1,437 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import homeData from '../data/home.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function extractFirstImage(body?: string): string {
+  if (!body) return '';
+  const mdMatch = body.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/);
+  if (mdMatch?.[1]) return mdMatch[1];
+  const htmlMatch = body.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return htmlMatch?.[1] ?? '';
+}
+
+function resolvePath(path?: string): string {
+  if (!path) return '';
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('mailto:') ||
+    path.startsWith('data:')
+  ) {
+    return path;
+  }
+  if (base && path.startsWith(`${base}/`)) return path;
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+const projects = await getCollection('projects');
+const updates = await getCollection('updates');
+
+// 1. Core Slides from Pages CMS (src/data/home.json)
+const coreSlides = (homeData.slides ?? []).map((slide) => ({
+  eyebrow: slide.eyebrow ?? '',
+  title: slide.title,
+  description: slide.description ?? '',
+  ctaText: slide.ctaText ?? 'Learn More',
+  ctaHref: resolvePath(slide.ctaHref || '/about'),
+  image: resolvePath(slide.image),
+}));
+
+// 2. Dynamic Highlighted Project Slides (featured toggle or "highlight" tag)
+const highlightedProjectSlides = projects
+  .filter(
+    (p) =>
+      p.data.featured ||
+      p.data.tags?.some((tag) => tag.trim().toLowerCase() === 'highlight')
+  )
+  .sort((a, b) => {
+    const dateA = a.data.date ?? (a.data.year ? new Date(a.data.year, 0, 1) : new Date(0));
+    const dateB = b.data.date ?? (b.data.year ? new Date(b.data.year, 0, 1) : new Date(0));
+    return dateB.getTime() - dateA.getTime();
+  })
+  .map((p) => ({
+    eyebrow: 'Highlighted Project',
+    title: p.data.title,
+    description: '',
+    ctaText: 'View Project',
+    ctaHref: `${base}/projects/${p.id}`,
+    image: resolvePath(p.data.image || extractFirstImage(p.body)),
+  }));
+
+const slides = [...coreSlides, ...highlightedProjectSlides];
+
+// Bottom spotlight content from Pages CMS
+const spotlight = homeData.spotlight;
+const spotlightImage = resolvePath(spotlight?.image);
+const spotlightParagraphs = (spotlight?.description ?? '')
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+// Merge Projects + Updates into one "Recent Updates" feed sorted newest-first
+const recentItems = [
+  ...projects.map((p) => ({
+    type: 'project' as const,
+    badge: 'Project',
+    title: p.data.title,
+    date: p.data.date ?? (p.data.year ? new Date(p.data.year, 0, 1) : new Date(0)),
+    summary: p.data.summary ?? 'View project details, team members, and research overview.',
+    href: `${base}/projects/${p.id}`,
+  })),
+  ...updates.map((u) => ({
+    type: 'update' as const,
+    badge: 'Update',
+    title: u.data.title,
+    date: u.data.date,
+    summary: u.data.summary ?? 'Read the latest announcement from SPARX Lab.',
+    href: `${base}/updates/${u.id}`,
+  })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 6);
+
+const formatDate = (d: Date) =>
+  d.getTime() === 0
+    ? ''
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+---
+
+<Layout title="SPARX LAB | Home">
+  <!-- Big Angular Hero Carousel -->
+  <section class="relative w-full overflow-hidden bg-[#030b24] text-white border-b-2 border-blue-500/40" id="hero-carousel">
+    <div id="carousel-track" class="flex transition-transform duration-500 ease-out">
+      {slides.map((slide) => (
+        <div class="w-full shrink-0 relative min-h-[450px] sm:min-h-[540px] lg:min-h-[600px] flex items-center">
+          {slide.image ? (
+            <>
+              <img
+                src={slide.image}
+                alt={slide.title}
+                class="absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-[#030b24]/92 via-[#041545]/68 to-[#030b24]/30" />
+            </>
+          ) : (
+            <div class="absolute inset-0 bg-gradient-to-br from-[#02081a] via-[#061c57] to-[#020b24]">
+              <div
+                class="absolute inset-0 opacity-25"
+                style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 28px 28px;"
+              />
+              <div class="absolute -right-24 top-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
+              <div class="absolute right-24 top-1/3 w-[220px] h-[220px] rounded-full bg-cyan-400/20 blur-2xl pointer-events-none" />
+            </div>
+          )}
+
+          <div class="relative z-10 max-w-6xl mx-auto w-full px-6 sm:px-12 py-16">
+            {slide.eyebrow && (
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-5 clip-angle-sm bg-blue-500/15 border border-cyan-400/40 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest backdrop-blur-xs">
+                <span class="w-1.5 h-1.5 rotate-45 bg-cyan-400"></span>
+                {slide.eyebrow}
+              </div>
+            )}
+
+            <h1
+              class:list={[
+                'text-3xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight max-w-3xl leading-[1.08]',
+                slide.description ? 'mb-5' : 'mb-9',
+              ]}
+            >
+              {slide.title}
+            </h1>
+
+            {slide.description && (
+              <p class="text-base sm:text-lg text-blue-100/80 max-w-2xl mb-9 leading-relaxed">
+                {slide.description}
+              </p>
+            )}
+
+            <a
+              href={slide.ctaHref}
+              class="sparx-gradient-btn inline-flex items-center gap-3 px-7 py-3.5 clip-angle-sm text-white font-display font-bold text-sm uppercase tracking-wider"
+            >
+              {slide.ctaText}
+              <span aria-hidden="true" class="text-cyan-200">→</span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Angular Prev / Next Buttons -->
+    <button
+      id="carousel-prev"
+      type="button"
+      aria-label="Previous slide"
+      class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 clip-angle-sm bg-white/10 hover:bg-blue-600/90 backdrop-blur-md border border-white/20 text-white items-center justify-center transition-colors duration-300 cursor-pointer"
+    >
+      ←
+    </button>
+    <button
+      id="carousel-next"
+      type="button"
+      aria-label="Next slide"
+      class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 clip-angle-sm bg-white/10 hover:bg-blue-600/90 backdrop-blur-md border border-white/20 text-white items-center justify-center transition-colors duration-300 cursor-pointer"
+    >
+      →
+    </button>
+
+    <!-- Angular Progress Indicators -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+      {slides.map((_, index) => (
+        <button
+          type="button"
+          data-slide-dot={index}
+          aria-label={`Go to slide ${index + 1}`}
+          class:list={[
+            'h-1.5 -skew-x-12 transition-all duration-300 cursor-pointer',
+            index === 0
+              ? 'w-10 bg-gradient-to-r from-blue-400 to-cyan-300 shadow-[0_0_10px_rgba(56,189,248,0.8)]'
+              : 'w-4 bg-white/30 hover:bg-white/60',
+          ]}
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Recent Updates & Projects Section -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-18 pb-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-10">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-widest text-blue-600 mb-1">
+          <span class="w-2 h-2 rotate-45 bg-blue-600"></span>
+          Live Feed
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-slate-900">
+          Recent Updates
+        </h2>
+        <p class="text-slate-600 mt-1 text-sm sm:text-base">
+          The latest projects and announcements pushed to SPARX Lab.
+        </p>
+      </div>
+
+      <!-- Angular Filter Tabs -->
+      <div class="inline-flex gap-1.5 p-1.5 bg-white border border-blue-100 clip-angle-sm shadow-xs self-start sm:self-auto" role="tablist">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-tab px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#001f7a] to-[#0066ff] text-white transition-all cursor-pointer"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          data-filter="project"
+          class="filter-tab px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-all cursor-pointer"
+        >
+          Projects
+        </button>
+        <button
+          type="button"
+          data-filter="update"
+          class="filter-tab px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-all cursor-pointer"
+        >
+          Updates
+        </button>
+      </div>
+    </div>
+
+    {recentItems.length === 0 ? (
+      <div class="p-10 text-center bg-white border border-blue-100 clip-angle text-slate-500">
+        No updates or projects yet. Add one in Pages CMS to see it appear here automatically.
+      </div>
+    ) : (
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="recent-feed-grid">
+        {recentItems.map((item) => (
+          <a
+            href={item.href}
+            data-item-type={item.type}
+            class="feed-card group relative p-[1.5px] clip-angle bg-slate-200 hover:bg-gradient-to-br hover:from-[#001f7a] hover:via-[#0066ff] hover:to-[#00d4ff] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_rgba(0,102,255,0.35)]"
+          >
+            <div class="h-full flex flex-col justify-between p-6 bg-white clip-angle transition-colors duration-300 group-hover:bg-gradient-to-b group-hover:from-white group-hover:to-blue-50/70">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span
+                    class:list={[
+                      'px-3 py-0.5 clip-angle-sm font-display text-[11px] font-bold uppercase tracking-wider',
+                      item.type === 'project'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-cyan-500/15 text-blue-800 border border-cyan-400/40',
+                    ]}
+                  >
+                    {item.badge}
+                  </span>
+                  {formatDate(item.date) && (
+                    <span class="text-xs text-slate-400 font-medium">
+                      {formatDate(item.date)}
+                    </span>
+                  )}
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 group-hover:text-[#0047ff] transition-colors mb-2.5 leading-snug">
+                  {item.title}
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                  {item.summary}
+                </p>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between font-display text-xs font-bold uppercase tracking-wider text-blue-700 group-hover:text-blue-600">
+                <span>View Details</span>
+                <span class="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- Full-Width Deep Blue Spotlight Section ("Inside SPARX Lab") -->
+  <section class="relative w-full overflow-x-clip -mb-24 bg-gradient-to-br from-[#061847] via-[#0b276e] to-[#041133] text-white border-t-4 border-blue-500">
+    <div
+      class="absolute inset-0 opacity-20 pointer-events-none"
+      style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 30px 30px;"
+    />
+    <div class="absolute -left-24 top-16 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
+    <div class="absolute right-0 bottom-10 w-80 h-80 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none" />
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-24 sm:py-28">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        <!-- Left Column: Text + Learn More Button -->
+        <div class="lg:col-span-6 space-y-6">
+          {spotlight?.eyebrow && (
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 clip-angle-sm bg-blue-500/20 border border-cyan-400/40 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest">
+              <span class="w-1.5 h-1.5 rotate-45 bg-cyan-400"></span>
+              {spotlight.eyebrow}
+            </div>
+          )}
+
+          <h2 class="text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-[1.1]">
+            {spotlight?.heading}
+          </h2>
+
+          {spotlightParagraphs.map((paragraph, i) => (
+            <p class:list={['leading-relaxed', i === 0 ? 'text-blue-100/85 text-base sm:text-lg' : 'text-blue-200/75 text-base']}>
+              {paragraph}
+            </p>
+          ))}
+
+          <div class="pt-3">
+            <a
+              href={`${base}/about`}
+              class="sparx-gradient-btn inline-flex items-center gap-3 px-8 py-4 clip-angle-sm text-white font-display font-bold text-sm uppercase tracking-wider border border-cyan-400/30"
+            >
+              {spotlight?.buttonText || 'Learn More'}
+              <span aria-hidden="true" class="text-cyan-200">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Angular Framed Photo -->
+        <div class="lg:col-span-6">
+          <div class="relative p-[2px] clip-angle bg-gradient-to-br from-cyan-400 via-blue-500 to-blue-900 shadow-[0_20px_50px_-15px_rgba(0,168,255,0.45)]">
+            <div class="relative aspect-[4/3] w-full overflow-hidden clip-angle bg-[#030b24]">
+              {spotlightImage ? (
+                <img
+                  src={spotlightImage}
+                  alt={spotlight?.heading || 'SPARX Lab'}
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#02081a] via-[#071f5e] to-[#030d2b] relative">
+                  <div
+                    class="absolute inset-0 opacity-30"
+                    style="background-image: radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0); background-size: 20px 20px;"
+                  />
+                  <div class="absolute w-52 h-52 rounded-full bg-cyan-400/15 blur-2xl pointer-events-none" />
+                  <div class="relative z-10 space-y-2.5">
+                    <p class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                      Lab Photo Spotlight
+                    </p>
+                    <p class="text-xs text-blue-200/75 max-w-xs">
+                      Upload a photo under <strong>Home Page → Bottom Spotlight Section</strong> in Pages CMS.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carousel & Filter Scripts -->
+  <script>
+    const track = document.getElementById('carousel-track');
+    const dots = document.querySelectorAll<HTMLButtonElement>('[data-slide-dot]');
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+    const carousel = document.getElementById('hero-carousel');
+    const totalSlides = dots.length;
+    let currentIndex = 0;
+    let autoPlayTimer: number;
+
+    function goToSlide(index: number) {
+      if (totalSlides === 0) return;
+      currentIndex = (index + totalSlides) % totalSlides;
+      if (track) track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      dots.forEach((dot, i) => {
+        const active = i === currentIndex;
+        dot.className = active
+          ? 'h-1.5 -skew-x-12 transition-all duration-300 cursor-pointer w-10 bg-gradient-to-r from-blue-400 to-cyan-300 shadow-[0_0_10px_rgba(56,189,248,0.8)]'
+          : 'h-1.5 -skew-x-12 transition-all duration-300 cursor-pointer w-4 bg-white/30 hover:bg-white/60';
+      });
+    }
+
+    function startAutoPlay() {
+      if (totalSlides > 1) {
+        autoPlayTimer = window.setInterval(() => goToSlide(currentIndex + 1), 6000);
+      }
+    }
+
+    function resetAutoPlay() {
+      clearInterval(autoPlayTimer);
+      startAutoPlay();
+    }
+
+    prevBtn?.addEventListener('click', () => { goToSlide(currentIndex - 1); resetAutoPlay(); });
+    nextBtn?.addEventListener('click', () => { goToSlide(currentIndex + 1); resetAutoPlay(); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { goToSlide(i); resetAutoPlay(); }));
+
+    let touchStartX = 0;
+    carousel?.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    carousel?.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 40) {
+        goToSlide(diff > 0 ? currentIndex + 1 : currentIndex - 1);
+        resetAutoPlay();
+      }
+    }, { passive: true });
+
+    startAutoPlay();
+
+    const filterTabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+    const feedCards = document.querySelectorAll<HTMLElement>('.feed-card');
+
+    filterTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.dataset.filter;
+        filterTabs.forEach((t) => {
+          const active = t === tab;
+          t.className = active
+            ? 'filter-tab px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#001f7a] to-[#0066ff] text-white transition-all cursor-pointer'
+            : 'filter-tab px-4 py-1.5 clip-angle-sm font-display text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-all cursor-pointer';
+        });
+
+        feedCards.forEach((card) => {
+          const matches = filter === 'all' || card.dataset.itemType === filter;
+          card.classList.toggle('hidden', !matches);
+        });
+      });
+    });
+  </script>
+</Layout>
