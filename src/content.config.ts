@@ -20,6 +20,7 @@ const projects = defineCollection({
     year: z.number().optional(),
     summary: z.string().optional(),
     image: z.string().optional(),
+    video: z.string().nullish(),
     members: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
   }),

@@ -30,6 +30,14 @@ function getInitials(name: string): string {
     .join('');
 }
 
+function getYouTubeEmbedUrl(url?: string | null): string {
+  if (!url) return '';
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? `https://www.youtube.com/embed/${match[1]}` : '';
+}
+
 const allMembers = await getCollection('members');
 
 // Match each referenced team member to their profile (by ID or Name)
@@ -59,6 +67,7 @@ const visibleTags = (project.data.tags ?? []).filter(
 );
 
 const coverImage = resolveImage(project.data.image);
+const youtubeEmbedUrl = getYouTubeEmbedUrl(project.data.video);
 const dateLabel = project.data.date
   ? project.data.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
   : project.data.year
@@ -129,6 +138,21 @@ const dateLabel = project.data.date
       <!-- Project Writeup -->
       <div class="lg:col-span-8 p-[1.5px] clip-angle bg-blue-100">
         <div class="bg-white clip-angle p-7 sm:p-11">
+          {youtubeEmbedUrl && (
+            <div class="mb-8 p-[2px] clip-angle bg-gradient-to-br from-[#001f7a] via-[#0066ff] to-[#00d4ff] shadow-sm">
+              <div class="relative aspect-video w-full clip-angle overflow-hidden bg-[#030b24]">
+                <iframe
+                  src={youtubeEmbedUrl}
+                  title={`${project.data.title} video`}
+                  class="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                />
+              </div>
+            </div>
+          )}
+
           <div class="sparx-prose">
             <Content />
           </div>

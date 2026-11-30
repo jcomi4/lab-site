@@ -24,6 +24,7 @@ content:
       - { name: year, label: Year, type: number }
       - { name: summary, label: Short Summary, type: string }
       - { name: image, label: Cover Image, type: image }
+      - { name: video, label: YouTube Video Link (Optional), type: string }
       - name: members
         label: Team Members
         type: reference
