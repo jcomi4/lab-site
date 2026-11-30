@@ -6,15 +6,12 @@ year: 2026
 summary: >-
   An AI-Powered Chatbot Assistant tied directly to student accounts, which can
   generate study schedules based on live assignment data.
-image: /uploads/awa logo.png
+image: /uploads/awalogofinal.png
+video: https://youtu.be/Dx4upFKkD24?si=cfj4Gm85oDLJKO1d
 members:
   - John Comi
 ---
 # Academic Workload Assistant
-
-```
-<iframe width="560" height="315" src="https://www.youtube.com/embed/Dx4upFKkD24?si=bwacNCReV_SUbZL5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-```
 
 ### The Problem
 
