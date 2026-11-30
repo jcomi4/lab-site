@@ -9,15 +9,15 @@
   "focusHeading": "Research Focus Areas",
   "focusAreas": [
     {
-      "title": "Human-Centered Design",
+      "title": "RF 1",
       "description": "Designing accessible, intuitive interfaces and interactive experiences shaped directly by the people who use them."
     },
     {
-      "title": "Emerging Technologies",
+      "title": "RF 2",
       "description": "Prototyping and evaluating next-generation tools—from immersive environments to intelligent interactive systems."
     },
     {
-      "title": "Collaborative Impact",
+      "title": "RF 3",
       "description": "Partnering across academic disciplines, students, industry, and local communities to turn research into real-world solutions."
     }
   ],
