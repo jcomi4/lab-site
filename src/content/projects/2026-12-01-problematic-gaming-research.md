@@ -3,7 +3,9 @@ title: Problematic Gaming Research
 featured: false
 date: 2026-12-01
 year: 2026
-summary: (tag for accessibility)
+summary: >-
+  Study identifies two distinct dimensions of problematic gaming, potentially
+  opening the door to earlier recognition and intervention
 image: /uploads/260821-Late_Night_at_the_Library_RD-00019-2.jpg
 members:
   - Dr. Enrico Gandolfi, PhD
