@@ -10,6 +10,9 @@ image: /uploads/awalogofinal.png
 video: https://youtu.be/Dx4upFKkD24?si=cfj4Gm85oDLJKO1d
 members:
   - John Comi
+tags:
+  - Artificial Intelligence
+  - Higher Education
 ---
 # Academic Workload Assistant
 
