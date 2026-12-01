@@ -3,7 +3,7 @@ title: Ethical AI Tools for Artists
 featured: false
 date: 2026-12-01
 year: 2026
-summary: (for this section, just put a tag for accessibility options).
+summary: Developing and researching how AI can help artists evolve.
 image: /uploads/360_F_461598532_eV7wBamCR17YETWU71YmyvK7J7L8Gwev.jpg
 members:
   - Gopala Ponnada
