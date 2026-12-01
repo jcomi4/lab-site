@@ -1,7 +1,7 @@
 ---
 title: Academic Workload Assistant
 featured: true
-date: 2026-11-30
+date: 2026-12-02
 year: 2026
 summary: >-
   An AI-Powered Chatbot Assistant tied directly to student accounts, which can
