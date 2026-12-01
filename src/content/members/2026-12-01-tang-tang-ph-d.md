@@ -1,5 +1,5 @@
 ---
-name: Tang Tang, Ph.D.
+name: Dr. Tang Tang, Ph.D.
 role: Professor
 photo: /uploads/blank-profile-picture-973460_960_720.webp
 ---
