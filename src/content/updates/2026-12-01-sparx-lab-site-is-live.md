@@ -1,7 +1,7 @@
 ---
 title: SPARX Lab Site is live!
 date: 2026-12-07
-summary: The first post of the SPARX Lab website.
+summary: "Welcome to SPARX. "
 image: /uploads/logo_on_white.png
 authors: []
 ---
