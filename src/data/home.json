@@ -5,31 +5,27 @@
       "title": "Igniting Next-Gen Learning & Interactive Tech",
       "description": "SPARX Lab brings together faculty advisors and graduate researchers to build, test, and study emerging technologies.",
       "ctaText": "About SPARX Lab",
-      "ctaHref": "/about",
-      "image": ""
+      "ctaHref": "/about"
     },
     {
       "eyebrow": "Recent News",
       "title": "Latest Updates & Lab Milestones",
       "description": "Stay up to date with our newest announcements, publications, conference talks, and research breakthroughs.",
       "ctaText": "View All Updates",
-      "ctaHref": "/updates",
-      "image": ""
+      "ctaHref": "/updates"
     },
     {
       "eyebrow": "Our Team",
       "title": "Interdisciplinary Minds, Real-World Impact",
-      "description": "Meet the faculty advisors and PhD researchers driving our active experiments, prototypes, and publications.",
+      "description": "Meet the faculty and researchers driving our active experiments, prototypes, and publications.",
       "ctaText": "Meet the Members",
-      "ctaHref": "/members",
-      "image": ""
+      "ctaHref": "/members"
     }
   ],
   "spotlight": {
     "eyebrow": "Inside SPARX Lab",
     "heading": "Where Social Research Meets Innovation",
     "description": "We believe breakthrough ideas emerge at the intersection of disciplines, perspectives, and expertise. By connecting researchers, students, industry partners, and communities, SPARX creates opportunities to experiment, build, and collaborate.",
-    "buttonText": "Learn More",
-    "image": ""
+    "buttonText": "Learn More"
   }
 }
