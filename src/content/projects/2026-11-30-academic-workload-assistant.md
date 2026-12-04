@@ -7,7 +7,7 @@ summary: >-
   An AI-Powered Chatbot Assistant tied directly to student accounts, which can
   generate study schedules based on live assignment data.
 image: /uploads/awalogofinal.png
-video: https://youtu.be/Dx4upFKkD24?si=cfj4Gm85oDLJKO1d
+video: https://youtu.be/Sq8jRy0HafE
 members:
   - John Comi
 tags:
